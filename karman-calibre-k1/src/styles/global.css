@@ -1,0 +1,957 @@
+/* =====================================================================
+   ANDREI Swiss Watches — global.css
+   Paletă: graphite #0A0A0C / charcoal-navy #0D1117 / accent unic amber
+   #FFAB2E (doar emissive, cursor trail, CTA, focus rings).
+   Tipografie: Space Grotesk (display) / Inter (body) — echivalente
+   metric-compatibile alese pentru Neue Machina & Söhne; swap 1:1 în
+   variabilele de mai jos după achiziția licențelor comerciale.
+   ===================================================================== */
+
+:root {
+  --bg: #0a0a0c;
+  --bg-navy: #0d1117;
+  --ink: #e8eaed;
+  --ink-dim: #9aa1ad;
+  --accent: #ffab2e;
+  --glass-bg: rgba(13, 17, 23, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(24px, 5vw, 72px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  /* Clean UI: scrollbar complet eliminat (scroll-ul funcționează normal via Lenis) */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.locked {
+  overflow: hidden;
+  height: 100vh;
+}
+
+::selection {
+  background: rgba(255, 171, 46, 0.85);
+  color: #14100a;
+}
+
+/* ------------------------------------------------------------------ */
+/*  A11y utilities                                                     */
+/* ------------------------------------------------------------------ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 300;
+  transform: translateY(-220%);
+  padding: 10px 16px;
+  background: var(--bg-navy);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform 200ms var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Stage + scroll track                                               */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg);
+}
+
+.stage canvas {
+  display: block;
+}
+
+#scroll-track {
+  height: 1310vh; /* 100+200+300+150+150+120+120+85+85 — 9 acte (cu MACRO) */
+  pointer-events: none;
+}
+
+main {
+  display: contents;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Overlay grid (toate straturile de copy)                            */
+/* ------------------------------------------------------------------ */
+
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: clamp(16px, 2vw, 32px);
+  padding: var(--pad);
+  pointer-events: none;
+  visibility: hidden; /* GSAP autoAlpha preia controlul */
+  opacity: 0;
+  will-change: transform, opacity; /* PERF: straturile animate de GSAP */
+}
+
+.ov button,
+.ov input,
+.ov a {
+  pointer-events: auto;
+}
+
+.col-2-7 { grid-column: 2 / 7; }
+.col-7-12 { grid-column: 7 / 12; }
+.col-1-5 {
+  grid-column: 2 / 6; /* fix suprapunere: pornim de la col. 2, nu peste rail */
+  padding-left: clamp(24px, 3vw, 56px);
+}
+.col-config { grid-column: 4 / 10; align-self: end; justify-self: center; }
+
+/* ------------------------------------------------------------------ */
+/*  Typography                                                         */
+/* ------------------------------------------------------------------ */
+
+.kicker {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: var(--ink-dim); /* declutter: amber rezervat hover/CTA/progress/watch */
+  margin: 0 0 18px;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+  font-size: clamp(56px, 9vw, 148px);
+  margin: 0;
+  color: var(--ink);
+}
+
+.sub-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0 0 18px;
+  color: var(--ink);
+}
+
+.sub-display-sm {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  margin: 4px 0 0;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  font-weight: 300; /* Bug 6: body editorial, fin — display rămâne bold */
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  max-width: 42ch;
+  margin: 0;
+}
+
+.body-s {
+  font-weight: 300;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hero                                                               */
+/* ------------------------------------------------------------------ */
+
+.hero-block {
+  align-self: end;
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.line-mask > span {
+  display: block;
+  will-change: transform;
+}
+
+.hero-sub {
+  margin-top: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.hero-avail {
+  margin-top: 14px;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) * 0.6);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+}
+
+.cue-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, transparent, var(--ink));
+  animation: cuePulse 2.2s var(--ease-out) infinite;
+}
+
+.cue-text {
+  font-size: 10px;
+  letter-spacing: 0.42em;
+  color: var(--ink-dim);
+}
+
+@keyframes cuePulse {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Copy blocks (Act I / Act III)                                      */
+/* ------------------------------------------------------------------ */
+
+.copy-bottom { align-self: end; padding-bottom: 4vh; }
+.copy-center { align-self: center; }
+
+.legend {
+  margin: 26px 0 0;
+  border-top: 1px solid var(--glass-border);
+}
+
+.legend > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.legend dt {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.legend dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Leader labels (Act II)                                             */
+/* ------------------------------------------------------------------ */
+
+.leaders {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 1;
+}
+
+.leader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+
+.leader-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: rgba(255, 171, 46, 0.25);
+}
+
+.leader-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12));
+  transform-origin: left center;
+}
+
+.leader-card {
+  position: absolute;
+  left: 0; /* plasarea finală e scrisă per-frame de AnchorTracker */
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+  padding: 9px 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14); /* sticlă neutră — amber doar pe dot */
+}
+
+.leader-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.leader-card em {
+  display: block;
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--ink-dim);
+  margin-top: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Liquid glass surfaces                                              */
+/* ------------------------------------------------------------------ */
+
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.panel {
+  align-self: center;
+  padding: clamp(20px, 2.2vw, 34px);
+  /* Bug 4 (varianta b+a): spacing compact ca totul să încapă la ≥800px
+     înălțime + scroll intern discret ca plasă de siguranță */
+  max-height: min(80vh, 720px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 171, 46, 0.45) transparent;
+}
+
+.panel::-webkit-scrollbar {
+  width: 3px;
+}
+
+.panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 171, 46, 0.45);
+}
+
+.spec-list {
+  margin: 16px 0 0;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 22px;
+  padding: 9px 2px; /* Bug 4: rânduri mai dense */
+  border-top: 1px solid var(--glass-border);
+}
+
+.spec-row dt {
+  font-weight: 300;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.spec-row dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  color: #f2f3f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-row dd b {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.spec-price {
+  border-top-color: rgba(255, 171, 46, 0.35);
+}
+
+.spec-price dd,
+.spec-price dd b {
+  color: var(--accent);
+}
+
+.price-note {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+
+.panel-foot {
+  margin-top: 22px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 16px;
+  color: var(--ink-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Configurator                                                       */
+/* ------------------------------------------------------------------ */
+
+.config {
+  padding: 22px 28px 24px;
+  min-width: min(520px, 84vw);
+}
+
+.config-blurb {
+  margin: -8px 0 18px;
+  color: var(--ink-dim);
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 20px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out),
+    border-color 240ms var(--ease-out);
+}
+
+.chip:hover {
+  transform: scale(1.02);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.chip.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 22px rgba(255, 171, 46, 0.22);
+}
+
+.chip-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.slider-row span {
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+input[type='range'] {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 2px;
+  background: linear-gradient(to right, var(--accent), rgba(255, 255, 255, 0.15));
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #101114;
+  border: 2px solid var(--accent);
+  transition: transform 200ms var(--ease-out);
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #101114;
+  border: 2px solid var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Manifest                                                           */
+/* ------------------------------------------------------------------ */
+
+.manifest-inner {
+  grid-column: 1 / -1;
+  place-self: center;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.manifest-body {
+  max-width: 46ch;
+  text-align: center;
+  margin: 8px auto 0;
+}
+
+.cta {
+  margin-top: 40px;
+  padding: 17px 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out),
+    border-color 250ms var(--ease-out), color 250ms var(--ease-out);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  transform: scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 0 34px rgba(255, 171, 46, 0.35);
+}
+
+.cta.is-done {
+  color: var(--accent);
+  border-color: rgba(255, 171, 46, 0.5);
+}
+
+.cta-sub {
+  margin-top: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.founder-quote {
+  margin: 34px 0 6px;
+  max-width: 52ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: center;
+}
+
+.founder-quote cite {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.manifest-meta {
+  margin-top: 9vh;
+  display: flex;
+  gap: clamp(18px, 4vw, 56px);
+  flex-wrap: wrap;
+  justify-content: center;
+  color: #6b7280;
+}
+
+.ov-closing .manifest-inner {
+  transform: translateY(6vh);
+}
+
+.manifest-price {
+  max-width: 46ch;
+  text-align: center;
+  font-weight: 300;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Chrome: topbar + rail                                              */
+/* ------------------------------------------------------------------ */
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: clamp(20px, 3vw, 36px) var(--pad);
+  pointer-events: none;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.42em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 8px;
+  letter-spacing: 0.52em;
+  color: var(--ink-dim);
+  margin-top: 4px;
+}
+
+.rail {
+  position: fixed;
+  left: clamp(16px, 2vw, 30px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.sound-toggle {
+  position: fixed;
+  right: clamp(16px, 2vw, 30px);
+  bottom: clamp(14px, 2vh, 24px);
+  z-index: 40;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(13, 17, 23, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink-dim);
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  transition: color 240ms var(--ease-out), border-color 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  transform: scale(1.03);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.sound-toggle.is-on {
+  color: var(--accent);
+  border-color: rgba(255, 171, 46, 0.45);
+  box-shadow: 0 0 18px rgba(255, 171, 46, 0.2);
+}
+
+.loupe-hint {
+  position: fixed;
+  left: clamp(16px, 2vw, 30px);
+  bottom: clamp(14px, 2vh, 24px);
+  z-index: 40;
+  letter-spacing: 0.24em;
+  color: rgba(154, 161, 173, 0.75);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .loupe-hint {
+    display: none;
+  }
+}
+
+.rail-track {
+  width: 2px;
+  height: 34vh;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: visible;
+  position: relative;
+}
+
+#rail-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+
+/* FIX „atickere": capacul amber e mereu prezent — rail-ul nu mai pare inactiv */
+.rail-cap {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(255, 171, 46, 0.5);
+}
+
+.rail-model {
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  color: var(--ink);
+}
+
+#rail-act {
+  writing-mode: vertical-rl;
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  color: #c9ced6; /* contrast crescut — vizibil pe orice stare */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Preloader                                                          */
+/* ------------------------------------------------------------------ */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  transition: opacity 600ms var(--ease-out), visibility 600ms;
+}
+
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.preloader-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.55em;
+  margin-left: 0.55em;
+  color: var(--ink);
+}
+
+.preloader-row {
+  display: flex;
+  gap: 26px;
+  align-items: baseline;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.preloader-pct {
+  font-family: var(--font-display);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  REDUCED MOTION — fallback static integral                          */
+/*  Canvasul rămâne pe un cadru fix (frameloop demand), timeline-urile  */
+/*  nu se construiesc, copy-ul curge în document flow normal.           */
+/* ------------------------------------------------------------------ */
+
+.reduced .stage {
+  position: relative;
+  height: 68vh;
+}
+
+.reduced #scroll-track {
+  display: none;
+}
+
+.reduced main {
+  display: block;
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(to bottom, transparent, var(--bg) 12vh);
+}
+
+.reduced .ov {
+  position: relative;
+  inset: auto;
+  display: block;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  height: auto;
+  padding: 9vh var(--pad);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.reduced .hero-block,
+.reduced .copy,
+.reduced .panel,
+.reduced .config {
+  max-width: 640px;
+}
+
+.reduced .leaders {
+  display: none;
+}
+
+.reduced .scroll-cue,
+.reduced .rail {
+  display: none;
+}
+
+.reduced .manifest-inner {
+  align-items: flex-start;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Responsive                                                         */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  :root {
+    --pad: 20px;
+  }
+
+  .ov {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .col-2-7 { grid-column: 1 / 7; }
+  .col-7-12 { grid-column: 1 / 7; }
+  .col-1-5 { grid-column: 1 / 7; }
+  .col-config { grid-column: 1 / 7; }
+
+  .panel { align-self: end; margin-bottom: 2vh; }
+
+  .leader-card { left: 54px; top: -48px; }
+  .leader-line { width: 62px; }
+
+  .rail { left: 8px; }
+}
