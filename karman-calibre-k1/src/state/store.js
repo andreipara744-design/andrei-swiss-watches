@@ -53,7 +53,9 @@ export const SEGS = {
   low: { lathe: 40, sphere: 26, torus: 36, cyl: 28, tube: 90 },
 }
 
-export const DPR_CAP = { high: 2.0, mid: 1.5, low: 1.25 }
+// PERF (prod): DPR cap redus — MSAA + post-procesare la DPR 2 pe ecrane mari
+// umfla render target-urile si cauza crash la refresh pe GPU-uri modeste
+export const DPR_CAP = { high: 1.75, mid: 1.4, low: 1.1 }
 export const INITIAL_QUALITY = DEVICE.mobile ? 'mid' : 'high'
 
 /* ------------------------------------------------------------------ */

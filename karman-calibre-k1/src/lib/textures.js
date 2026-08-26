@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import { INITIAL_QUALITY } from '../state/store.js'
+﻿import * as THREE from 'three'
+
 
 /* Texturi 100% procedurale la rezoluția maximă practică (spec: „texturi
    generate procedural la rezoluție maximă suportată") — zero asseturi externe,
@@ -102,9 +102,7 @@ export const dialTexture = (() => {
   let tex = null
   return () => {
     if (tex) return tex
-    // rezoluție adaptivă: close-up-ul din Act Calibre cere ~2x densitate
-    // pixeli vs. ecran la zoom maxim; pe tier-1 păstrăm 2048 pentru memorie
-    const S = INITIAL_QUALITY === 'high' ? 4096 : 2048
+    const S = 2048
     const k = S / 2048
     const c = make(S, (ctx) => {
       const cx = S / 2

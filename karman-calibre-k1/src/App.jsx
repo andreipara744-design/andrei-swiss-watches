@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+﻿import { lazy, Suspense, useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import Scene from './scene/Scene.jsx'
+const Scene = lazy(() => import('./scene/Scene.jsx'))
 import Preloader from './ui/Preloader.jsx'
 import ProgressRail from './ui/ProgressRail.jsx'
 import LeaderLabels from './ui/LeaderLabels.jsx'
@@ -110,7 +110,9 @@ export default function App() {
 
       {/* scena fixed sub conținut; decorative pentru tehnologii asistive */}
       <div className="stage" aria-hidden="true">
-        <Scene />
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
       </div>
 
       {/* track-ul de scroll: ~1100vh (100+200+300+150+120+120+110) */}

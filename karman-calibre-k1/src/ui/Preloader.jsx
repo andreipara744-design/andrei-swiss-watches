@@ -27,13 +27,24 @@ export default function Preloader() {
 
     const fontsReady =
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    const compile = refs.compilePromise || Promise.resolve()
     const t0 = performance.now()
+
+    // PERF (code-splitting): canvas-ul e în chunk lazy — așteptăm ca Scene să
+    // se monteze și să înregistreze compilePromise (poll, max ~8s), altfel
+    // preloader-ul s-ar închide înainte ca scena să fie gata
+    async function waitForCompile() {
+      const t = performance.now()
+      while (!refs.compilePromise && performance.now() - t < 8000) {
+        await new Promise((r) => setTimeout(r, 60))
+      }
+      return refs.compilePromise || Promise.resolve()
+    }
 
     async function run() {
       set(12)
       await fontsReady.catch(() => {})
       set(34)
+      const compile = await waitForCompile()
       await Promise.race([compile, new Promise((r) => setTimeout(r, 6000))])
       set(88)
       const elapsed = performance.now() - t0

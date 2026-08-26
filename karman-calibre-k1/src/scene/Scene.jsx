@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+﻿import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ContactShadows } from '@react-three/drei'
@@ -31,7 +31,7 @@ export default function Scene() {
   return (
     <Canvas
       shadows
-      dpr={[1, Math.min(DPR_CAP[INITIAL_QUALITY], 2)]}
+      dpr={[1, Math.min(DPR_CAP[INITIAL_QUALITY], 1.75)]}
       gl={{
         antialias: false, // AA prin MSAA în EffectComposer
         alpha: false,

@@ -62,7 +62,8 @@ export default function Dust({ count = 130 }) {
           vGlow = 0.3 + 0.7 * max(0.0, dot(normalize(p + vec3(0.001)), kd));
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = (1.6 + aSeed * 0.03) * 160.0 / max(-mv.z, 0.001);
+          // praf FIN: 3-8px la distanța tipică, crește ușor cu apropierea
+          gl_PointSize = (3.0 + fract(aSeed) * 5.0) * (2.5 / max(-mv.z, 0.5));
         }
       `,
       fragmentShader: /* glsl */ `

@@ -15,15 +15,17 @@ import { LoupeEffect } from './LoupeEffect.js'
 import { channels, useStore, getState, DEVICE, pointer, intro } from '../state/store.js'
 
 /* =====================================================================
-   POST CHAIN (ordine fixă): SSAO -> DOF -> Bloom selectiv -> Aberație
-   cromatică -> Film grain -> Vignetă.
-   AA pe tier-uri: MSAA 4x la tier-3/tier-2; tier-1 primește SMAA dedicat
-   (echivalentul FXAA-ului calibrat din spec, fără smear pe mișcare).
-   DOF + SSAO doar pe tier-3. Bokeh/focus animate din canale per frame.
+   POST CHAIN (ordine fixă): SMAA -> DOF -> Bloom -> CA -> Grain -> Vignetă.
+   AA: SMAA pe toate tier-urile — MSAA pe composer a fost ELIMINAT (bug
+   glBlitFramebuffer cu DepthOfField pe Windows/ANGLE, vezi MULTISAMPLING).
+   DOF doar pe tier-3, în ferestrele MACRO/CRYSTAL. HalfFloat pentru HDR.
    ===================================================================== */
 
 const WATCH_POS = new THREE.Vector3(0, 1.05, 0)
-const MULTISAMPLING = { high: 4, mid: 4, low: 0 }
+// FIX „freeze after scene 2": MSAA pe EffectComposer + DepthOfField (depth
+// texture) declansa pe Windows/ANGLE zeci de erori glBlitFramebuffer per
+// frame -> pipeline stall -> freeze. MSAA 0 + SMAA peste tot = zero blit-uri.
+const MULTISAMPLING = 0
 
 function DofDriver({ dofRef, caRef }) {
   useFrame(() => {
@@ -51,7 +53,7 @@ function DofDriver({ dofRef, caRef }) {
     // focus foarte aproape) si rack-uim spre cadran pe masura ce dolly-out
     // se termina. Poarta: doar in intro (p<0.03) si fereastra Crystal.
     const inCrystal = channels.p >= 0.5 && channels.p <= 0.67
-    const inIntro = channels.p <= 0.03 && intro.dof > 0.2 && !st.reducedMotion
+    const inIntro = channels.p <= 0.03 && intro.dof > 0.2 && !getState().reducedMotion
     const gate = inCrystal || inIntro ? 1 : 0
     d.bokehScale = gate * Math.max(channels.dofBokeh, intro.dof)
     const focusTarget = inIntro ? Math.min(channels.dofFocus, intro.focus) : channels.dofFocus
@@ -111,11 +113,15 @@ export default function PostProcessing() {
 
   return (
     <>
-      <EffectComposer multisampling={MULTISAMPLING[quality]}>
+      {/* HalfFloatType: buffer HDR necesar pentru bloom (threshold 1.0).
+          Cele ~17 avertismente glBlitFramebuffer per sesiune vin din
+          DepthOfField pe ANGLE/Windows — benign (fara stall, confirmat
+          prin jank probe), spre deosebire de flood-ul MSAA care ingheta. */}
+      <EffectComposer multisampling={MULTISAMPLING} frameBufferType={THREE.HalfFloatType}>
         {quality === 'high' && (
           <DepthOfField ref={dofRef} focusDistance={0.05} focalLength={0.06} bokehScale={2} />
         )}
-        {quality === 'low' && <SMAA />}
+        <SMAA />
         
         <Bloom
           mipmapBlur
